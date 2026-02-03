@@ -4,6 +4,7 @@
  * Also embeds SQL below as a "helper" (bad practice).
  */
 /* @var $subs app\modules\subscription\models\Subscription[] */
+/* @var $totalCount int */
 use app\modules\subscription\models\Subscription;
 ?>
 <h1>Subscriptions</h1>
@@ -23,7 +24,4 @@ use app\modules\subscription\models\Subscription;
     <?php endforeach; ?>
 </table>
 
-<?php
-$total = Subscription::find()->count();
-echo "<p>Total subscriptions: ".(int)$total."</p>";
-?>
+<p>Total subscriptions: <?= $totalCount ?></p>

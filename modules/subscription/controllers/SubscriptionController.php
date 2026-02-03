@@ -46,7 +46,12 @@ class SubscriptionController extends Controller
             ->limit(50)
             ->all();
 
-        return $this->render('index', ['subs' => $subs]);
+        $totalCount = Subscription::find()->count();
+
+        return $this->render('index', [
+            'subs' => $subs,
+            'totalCount' => (int)$totalCount,
+        ]);
     }
 
     public function actionView($id)
