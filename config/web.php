@@ -20,8 +20,18 @@ $config = [
             'class' => 'yii\caching\FileCache',
         ],
         'user' => [
-            'identityClass' => 'app\models\User',
+            'identityClass' => 'app\modules\subscription\models\User',
             'enableAutoLogin' => true,
+        ],
+        'authManager' => [
+            'class' => 'yii\rbac\DbManager',
+        ],
+        'queue' => [
+            'class' => \yii\queue\db\Queue::class,
+            'db' => 'db',
+            'tableName' => '{{%queue}}',
+            'channel' => 'default',
+            'mutex' => \yii\mutex\MysqlMutex::class,
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',
@@ -52,6 +62,11 @@ $config = [
         */
     ],
     'params' => $params,
+    'modules' => [
+        'subscription' => [
+            'class' => 'app\modules\subscription\Module',
+        ],
+    ],
 ];
 
 if (YII_ENV_DEV) {
