@@ -22,6 +22,7 @@ $config = [
         'user' => [
             'identityClass' => 'app\modules\subscription\models\User',
             'enableAutoLogin' => true,
+            'loginUrl' => ['site/login'],
         ],
         'authManager' => [
             'class' => 'yii\rbac\DbManager',

@@ -65,7 +65,7 @@ The application will be accessible at `http://localhost:8080`.
 The subscription list is available at:
 `http://localhost:8080/subscriptions`
 
-(Note: Requires login. Use `alice` or `bob` from the seed data.)
+(Note: Requires login. Use `alice` or `bob` from the seed data. The password is the same as the username, e.g., `alice`/`alice` or `bob`/`bob`.)
 
 ### 5. Running Automations
 To process expired trials and send email notifications:
