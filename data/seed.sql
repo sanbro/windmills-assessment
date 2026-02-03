@@ -20,7 +20,9 @@ INSERT INTO `plan` (`name`, `price`) VALUES
                                          ('Enterprise', 99.00);
 
 INSERT INTO `user` (`username`, `password`, `is_admin`) VALUES
-                                                ('alice', 'alice123', 0), ('bob', 'bob123', 1), ('charlie', 'charlie123', 0);
+                                                ('alice', '$2y$12$ITfl3Htk0amJBlHYPB0dJOTd.N3hd0a5UtqAgyElJB1eczey136Y.', 0),
+                                                ('bob', '$2y$12$mV5Nd.EVrGRSwCYpNCpKpOFANWkrVxj5SAmbFlUFqA/WOb9jSfTy2', 1),
+                                                ('charlie', '$2y$12$O9/wP6pib63HcoolV5P02O2g1F9okOvfhiXAEutQnL/jJonmQ3QWm', 0);
 
 -- You will run the migration to create `subscription`
 -- Below are optional seed rows; if table exists manually insert:
