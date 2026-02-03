@@ -6,12 +6,44 @@
     <br>
 </p>
 
-Yii 2 Basic Project Template is a skeleton [Yii 2](https://www.yiiframework.com/) application best for
-rapidly creating small projects.
+# Subscription Module Assessment
 
-The template contains the basic features including user login/logout and a contact page.
-It includes all commonly used configurations that would allow you to focus on adding new
-features to your application.
+## Architecture Decisions
+
+### 1. Model Refactoring
+- **Subscription Model**: Moved from raw SQL to `ActiveRecord`. 
+- **Behaviors**: Implemented `TimestampBehavior` to handle `created_at` and `updated_at` automatically using Unix timestamps.
+- **ActiveQuery**: Created `SubscriptionQuery` to encapsulate common query logic (e.g., `active()`, `expiredTrials()`). This keeps the model and controller clean.
+- **Trial Logic**: Added a `beforeSave` hook to automatically set `trial_end_at` to +7 days when a new trial subscription is created.
+
+### 2. Controller and View Refactoring
+- **N+1 Fix**: Used eager loading (`with(['user', 'plan'])`) in `actionIndex` to fetch all related data in a single query.
+- **Data Security**: Integrated `AccessControl` and manual ownership checks (`user_id === Yii::$app->user->id`) in `actionView`.
+- **RBAC**: Implemented role-based checks where admins can view all subscriptions while regular users are restricted to their own.
+
+### 3. Automations
+- **Console Command**: `TrialController` now scans for expired trials using the `expiredTrials()` scope and converts them to paid status.
+- **Queue Integration**: Instead of sending emails directly, the console command pushes `SendSubscriptionEmailJob` to the Yii2 Queue. This ensures reliability and better performance.
+
+### 4. Database Migrations
+- **Idempotency**: Created `m230101_123457_fix_subscription_table` which safely adds missing columns, indexes, and foreign keys regardless of whether the initial broken migration partially succeeded.
+
+## Security Changes
+- **RBAC Roles**: Added `admin` and `user` roles.
+- **Access Control**: 
+    - `SubscriptionController::actionIndex`: Filters results by `user_id` unless the user has `admin` role.
+    - `SubscriptionController::actionView`: Throws `ForbiddenHttpException` if a non-admin tries to view someone else's subscription.
+
+## Performance Optimization
+- **Before**: N+1 queries. Listing 50 subscriptions resulted in 101 queries (1 for subscriptions + 50 for users + 50 for plans).
+- **After**: 3 queries total (1 for subscriptions, 1 for all related users, 1 for all related plans) regardless of the number of rows.
+
+## How to Run
+1. Configure database in `config/db.php`.
+2. Run migrations: `php yii migrate`.
+3. Run trial conversion: `php yii trial/run`.
+4. Execute queue: `php yii queue/listen`.
+5. Run tests: `vendor/bin/codecept run unit`.
 
 [![Latest Stable Version](https://img.shields.io/packagist/v/yiisoft/yii2-app-basic.svg)](https://packagist.org/packages/yiisoft/yii2-app-basic)
 [![Total Downloads](https://img.shields.io/packagist/dt/yiisoft/yii2-app-basic.svg)](https://packagist.org/packages/yiisoft/yii2-app-basic)
