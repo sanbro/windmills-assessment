@@ -21,8 +21,6 @@ class User extends ActiveRecord implements IdentityInterface
 
     public function validatePassword($password)
     {
-        // For this assessment, we assume the password is the same as the username
-        // if it's not set in the database, or just 'password123'
-        return $password === 'password123' || $password === $this->username;
+        return $this->password === $password;
     }
 }

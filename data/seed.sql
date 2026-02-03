@@ -3,6 +3,7 @@
 CREATE TABLE IF NOT EXISTS `user` (
                                       `id` int PRIMARY KEY AUTO_INCREMENT,
                                       `username` varchar(64) NULL,
+                                      `password` varchar(255) NULL,
     `auth_key` varchar(64) NULL,
     `is_admin` tinyint(1) DEFAULT 0
     );
@@ -18,8 +19,8 @@ INSERT INTO `plan` (`name`, `price`) VALUES
                                          ('Pro', 19.99),
                                          ('Enterprise', 99.00);
 
-INSERT INTO `user` (`username`, `is_admin`) VALUES
-                                                ('alice', 0), ('bob', 1), ('charlie', 0);
+INSERT INTO `user` (`username`, `password`, `is_admin`) VALUES
+                                                ('alice', 'alice123', 0), ('bob', 'bob123', 1), ('charlie', 'charlie123', 0);
 
 -- You will run the migration to create `subscription`
 -- Below are optional seed rows; if table exists manually insert:
