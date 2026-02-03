@@ -1,10 +1,10 @@
 <p align="center">
     <a href="https://github.com/yiisoft" target="_blank">
-        <img src="https://avatars0.githubusercontent.com/u/993323" height="100px">
+        <img src="https://avatars0.githubusercontent.com/u/993323" height="100px" alt="Yii2 Logo">
     </a>
-    <h1 align="center">Yii 2 Basic Project Template</h1>
-    <br>
 </p>
+<h1 align="center">Yii 2 Basic Project Template</h1>
+<br>
 
 # Subscription Module Assessment
 
@@ -39,11 +39,48 @@
 - **After**: 3 queries total (1 for subscriptions, 1 for all related users, 1 for all related plans) regardless of the number of rows.
 
 ## How to Run
-1. Configure database in `config/db.php`.
-2. Run migrations: `php yii migrate`.
-3. Run trial conversion: `php yii trial/run`.
-4. Execute queue: `php yii queue/listen`.
-5. Run tests: `vendor/bin/codecept run unit`.
+
+### 1. Database Setup
+Create a database named `subscription_db` (or as configured in `config/db.php`).
+Run migrations to set up the schema and RBAC:
+```bash
+# Run all migrations
+php yii migrate --interactive=0
+```
+
+### 2. Seeding Data
+Import the seed data from `data/seed.sql`:
+```bash
+mysql -u root -p subscription_db < data/seed.sql
+```
+
+### 3. Start the Application
+You can use the built-in PHP server:
+```bash
+php yii serve
+```
+The application will be accessible at `http://localhost:8080`.
+
+### 4. Subscription Module Access
+The subscription list is available at:
+`http://localhost:8080/subscriptions`
+
+(Note: Requires login. Use `alice` or `bob` from the seed data.)
+
+### 5. Running Automations
+To process expired trials and send email notifications:
+```bash
+# Run trial conversion
+php yii trial/run
+
+# Listen to the queue to process email jobs
+php yii queue/listen
+```
+
+### 6. Running Tests
+```bash
+vendor/bin/codecept run unit
+```
 
 [![Latest Stable Version](https://img.shields.io/packagist/v/yiisoft/yii2-app-basic.svg)](https://packagist.org/packages/yiisoft/yii2-app-basic)
 [![Total Downloads](https://img.shields.io/packagist/dt/yiisoft/yii2-app-basic.svg)](https://packagist.org/packages/yiisoft/yii2-app-basic)

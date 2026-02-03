@@ -24,3 +24,7 @@ INSERT INTO `user` (`username`, `is_admin`) VALUES
 -- You will run the migration to create `subscription`
 -- Below are optional seed rows; if table exists manually insert:
 -- INSERT INTO `subscription`(...) VALUES (...);
+INSERT INTO `subscription` (`user_id`, `plan_id`, `status`, `type`, `trial_end_at`, `started_at`, `created_at`, `updated_at`) VALUES
+(1, 1, 'active', 'paid', NULL, '2023-01-01 10:00:00', UNIX_TIMESTAMP(), UNIX_TIMESTAMP()),
+(1, 2, 'active', 'trial', '2026-02-10 15:10:00', '2026-02-03 15:10:00', UNIX_TIMESTAMP(), UNIX_TIMESTAMP()),
+(3, 1, 'active', 'trial', '2023-01-08 10:00:00', '2023-01-01 10:00:00', UNIX_TIMESTAMP(), UNIX_TIMESTAMP());

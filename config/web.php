@@ -52,14 +52,14 @@ $config = [
             ],
         ],
         'db' => $db,
-        /*
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
+                'subscriptions' => 'subscription/subscription/index',
+                'subscription/<id:\d+>' => 'subscription/subscription/view',
             ],
         ],
-        */
     ],
     'params' => $params,
     'modules' => [
