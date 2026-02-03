@@ -4,40 +4,63 @@ namespace app\modules\subscription\controllers;
 use Yii;
 use yii\web\Controller;
 use yii\filters\AccessControl;
+use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use app\modules\subscription\models\Subscription;
-use app\modules\subscription\models\User;
-use app\modules\subscription\models\Plan;
 
 class SubscriptionController extends Controller
 {
-    // RBAC is intentionally bypassed (bad) — candidate must add AccessControl + RBAC checks
     public function behaviors()
     {
         return [
-            // TODO: Implement proper AccessControl + RBAC (admin vs owner)
+            'access' => [
+                'class' => AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'actions' => ['index'],
+                        'roles' => ['@'], // logged in users
+                    ],
+                    [
+                        'allow' => true,
+                        'actions' => ['view'],
+                        'roles' => ['@'],
+                    ],
+                ],
+            ],
         ];
     }
 
     public function actionIndex()
     {
-        // N+1 on purpose: no eager loading
-        $subs = Subscription::find()->orderBy(['id' => SORT_DESC])->limit(50)->all();
+        $query = Subscription::find();
+        
+        // RBAC: Admin can see all, regular user only their own
+        if (!Yii::$app->user->can('admin')) {
+            $query->byUser(Yii::$app->user->id);
+        }
+
+        // Fix N+1 with eager loading
+        $subs = $query->with(['user', 'plan'])
+            ->orderBy(['id' => SORT_DESC])
+            ->limit(50)
+            ->all();
+
         return $this->render('index', ['subs' => $subs]);
     }
 
     public function actionView($id)
     {
-        // BAD: inline SQL in controller (should be AR/Repository). Also no owner check.
-        $row = Yii::$app->db->createCommand("SELECT * FROM {{%subscription}} WHERE id=$id")->queryOne();
-        if(!$row){ throw new \yii\web\NotFoundHttpException('Subscription not found'); }
-
-        // Manually twiddling timestamps (should be behaviors)
-        if (empty($row['created_at'])) {
-            Yii::$app->db->createCommand()
-                ->update('{{%subscription}}', ['created_at' => date('Y-m-d H:i:s')], ['id' => $id])
-                ->execute();
+        $model = Subscription::findOne($id);
+        if (!$model) {
+            throw new NotFoundHttpException('Subscription not found');
         }
 
-        return $this->render('view', ['row' => $row]);
+        // Security check: Only owner or admin
+        if (!Yii::$app->user->can('admin') && $model->user_id !== Yii::$app->user->id) {
+            throw new ForbiddenHttpException('You are not allowed to view this subscription.');
+        }
+
+        return $this->render('view', ['row' => $model->getAttributes()]);
     }
 }

@@ -7,15 +7,29 @@ use yii\queue\JobInterface;
 
 class SendSubscriptionEmailJob extends BaseObject implements JobInterface
 {
-    public $userId;
     public $subscriptionId;
-    public $subject;
-    public $body;
+    public $type;
 
     public function execute($queue)
     {
-        // INTENTIONALLY naive; replace with your mailer integration (Yii::$app->mailer->compose...)
-        // but keep it queued (do not call mail() directly).
-        Yii::info("Email to user {$this->userId} about subscription {$this->subscriptionId}: {$this->subject}", __METHOD__);
+        $subscription = \app\modules\subscription\models\Subscription::findOne($this->subscriptionId);
+        if (!$subscription || !$subscription->user) {
+            return;
+        }
+
+        $user = $subscription->user;
+        $subject = 'Subscription Update';
+        $body = 'Your subscription has been updated.';
+
+        if ($this->type === 'trial_converted') {
+            $subject = 'Your Trial has Converted to Paid';
+            $body = "Hi {$user->username}, your trial subscription for plan {$subscription->plan->name} has expired and has been converted to a paid subscription.";
+        }
+
+        Yii::$app->mailer->compose()
+            ->setTo($user->email)
+            ->setSubject($subject)
+            ->setTextBody($body)
+            ->send();
     }
 }

@@ -4,7 +4,7 @@
  * Also embeds SQL below as a "helper" (bad practice).
  */
 /* @var $subs app\modules\subscription\models\Subscription[] */
-use Yii;
+use app\modules\subscription\models\Subscription;
 ?>
 <h1>Subscriptions</h1>
 <table border="1" cellpadding="6">
@@ -24,7 +24,6 @@ use Yii;
 </table>
 
 <?php
-// Embedded SQL (remove in refactor)
-$total = Yii::$app->db->createCommand("SELECT COUNT(*) FROM {{%subscription}}")->queryScalar();
+$total = Subscription::find()->count();
 echo "<p>Total subscriptions: ".(int)$total."</p>";
 ?>

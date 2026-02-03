@@ -4,7 +4,7 @@ return [
     'class' => 'yii\db\Connection',
     'dsn' => 'mysql:host=localhost;dbname=subscription_db',
     'username' => 'root',
-    'password' => '986009860',
+    'password' => '98609860',
     'charset' => 'utf8',
 
     // Schema cache options (for production environment)

@@ -7,10 +7,20 @@ use yii\behaviors\TimestampBehavior;
 
 class Subscription extends ActiveRecord
 {
+    const STATUS_ACTIVE = 'active';
+    const STATUS_CANCELLED = 'cancelled';
+    
+    const TYPE_TRIAL = 'trial';
+    const TYPE_PAID = 'paid';
+
     public static function tableName(){ return '{{%subscription}}'; }
 
-    // Intentionally *not* using behaviors correctly; manual timestamping sprinkled around elsewhere.
-    // Candidate must fix by adding TimestampBehavior with created_at/updated_at attributes.
+    public function behaviors()
+    {
+        return [
+            TimestampBehavior::class,
+        ];
+    }
 
     public function rules()
     {
@@ -18,24 +28,56 @@ class Subscription extends ActiveRecord
             [['user_id','plan_id','status'], 'required'],
             [['user_id','plan_id'], 'integer'],
             [['status','type'], 'string'],
+            [['status'], 'default', 'value' => self::STATUS_ACTIVE],
+            [['type'], 'default', 'value' => self::TYPE_PAID],
             [['trial_end_at','created_at','updated_at','started_at','ended_at'], 'safe'],
         ];
+    }
+
+    public function beforeSave($insert)
+    {
+        if (parent::beforeSave($insert)) {
+            if ($insert && $this->type === self::TYPE_TRIAL && empty($this->trial_end_at)) {
+                $this->trial_end_at = date('Y-m-d H:i:s', strtotime('+7 days'));
+            }
+            return true;
+        }
+        return false;
     }
 
     public function getUser(){ return $this->hasOne(User::class, ['id' => 'user_id']); }
     public function getPlan(){ return $this->hasOne(Plan::class, ['id' => 'plan_id']); }
 
-    // BAD PRACTICE: business logic mixed here + raw SQL used elsewhere (views/controllers).
     public function isTrial()
     {
-        return $this->type === 'trial';
+        return $this->type === self::TYPE_TRIAL;
     }
 
-    // Intentionally naive and mixing concerns
-    public static function rawFindActiveByUser($userId)
+    /**
+     * @return SubscriptionQuery
+     */
+    public static function find()
     {
-        // Vulnerable concatenation, to be refactored into parameterized ActiveQuery
-        $sql = "SELECT * FROM {{%subscription}} WHERE user_id = $userId AND status='active' LIMIT 1";
-        return Yii::$app->db->createCommand($sql)->queryOne();
+        return new SubscriptionQuery(get_called_class());
+    }
+}
+
+class SubscriptionQuery extends \yii\db\ActiveQuery
+{
+    public function active()
+    {
+        return $this->andWhere(['status' => Subscription::STATUS_ACTIVE]);
+    }
+
+    public function byUser($userId)
+    {
+        return $this->andWhere(['user_id' => $userId]);
+    }
+
+    public function expiredTrials()
+    {
+        return $this->andWhere(['type' => Subscription::TYPE_TRIAL])
+            ->andWhere(['<', 'trial_end_at', date('Y-m-d H:i:s')])
+            ->active();
     }
 }
